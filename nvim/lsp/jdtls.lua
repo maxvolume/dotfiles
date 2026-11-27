@@ -1,8 +1,18 @@
 -- Uses the `jdtls` wrapper script (brew install jdtls).
--- jdtls itself needs Java 21+, so it runs on Homebrew's keg-only openjdk
--- (private to this process). Your projects still build/run against the
+-- jdtls itself needs Java 21+, so it runs on a private JDK (Homebrew's
+-- keg-only openjdk on macOS, /usr/lib/jvm on Arch). Your projects still build/run against the
 -- SDKMAN JDKs declared in `runtimes` below.
-local brew_jdk = "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home"
+-- JDK (21+) used only to run jdtls itself.
+local jdtls_jdk = "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home" -- macOS (brew)
+if not vim.uv.fs_stat(jdtls_jdk) then
+  -- Linux/Arch: newest /usr/lib/jvm/java-NN-openjdk with NN >= 21
+  local best = 0
+  jdtls_jdk = nil
+  for _, dir in ipairs(vim.fn.glob("/usr/lib/jvm/java-*-openjdk", false, true)) do
+    local v = tonumber(dir:match("java%-(%d+)%-openjdk"))
+    if v and v >= 21 and v > best then best, jdtls_jdk = v, dir end
+  end
+end
 local sdkman = vim.env.SDKMAN_DIR or (vim.env.HOME .. "/.sdkman")
 
 -- Register each installed SDKMAN JDK, e.g. 11.0.32.1+1-tem -> JavaSE-11
@@ -21,7 +31,7 @@ return {
     local data = vim.fn.stdpath("cache") .. "/jdtls/" .. vim.fn.fnamemodify(root, ":t")
     return vim.lsp.rpc.start({ "jdtls", "-data", data }, dispatchers, {
       cwd = root,
-      env = { JAVA_HOME = brew_jdk },
+      env = jdtls_jdk and { JAVA_HOME = jdtls_jdk } or nil,
     })
   end,
   filetypes = { "java" },

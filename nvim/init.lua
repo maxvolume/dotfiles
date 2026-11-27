@@ -1,1 +1,6 @@
-require("config.lazy")
+-- Minimal, native-first Neovim config (requires nvim 0.12+)
+require("config.options")
+require("config.plugins")
+require("config.lsp")
+require("config.autocmds")
+require("config.keymaps")

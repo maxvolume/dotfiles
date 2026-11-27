@@ -19,16 +19,21 @@ vim.pack.add({
   gh("lewis6991/gitsigns.nvim"),
   gh("nvim-mini/mini.pairs"),
   gh("nvim-mini/mini.surround"),
+  gh("nvim-mini/mini.icons"),
 })
 
 -- Theme
 require("catppuccin").setup({
   flavour = "mocha",
-  integrations = { fzf = true, gitsigns = true, treesitter = true },
+  integrations = { fzf = true, gitsigns = true, treesitter = true, mini = {enabled= true} },
   transparent_background = true,
   float = {transparent = true},
 })
 vim.cmd.colorscheme("catppuccin")
+
+--Icons (used by lualine via the nvim-web-devicons shim, and by fzf-lua)
+require("mini.icons").setup()
+MiniIcons.mock_nvim_web_devicons()
 
 -- Statusline
 require("lualine").setup({

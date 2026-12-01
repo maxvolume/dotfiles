@@ -39,6 +39,7 @@ return {
   settings = {
     java = {
       configuration = { runtimes = runtimes },
+      completion = {postfix = {enabled = false}},
     },
   },
 }
